@@ -6,28 +6,45 @@ The manager gets their answer from that summary: the owner says whether it is ri
 
 ## Run it
 
-You need [Node 22.13 or newer](https://nodejs.org). There is nothing to install.
+One command, with [Node](https://nodejs.org) and git installed:
 
 ```
-npm start
+npx -y github:Athishpranav2/COUNTER
 ```
 
-Open http://localhost:3000 for the BDM app and http://localhost:3000/manager for the manager view. With Docker instead:
+It opens in your browser at http://localhost:3000. The manager view is at http://localhost:3000/manager. There is no account, key or database to set up. The app needs Node 22.13; on an older one it fetches a newer Node for itself, which takes about half a minute the first time.
+
+<details>
+<summary>Other ways to run it</summary>
+
+**From a download.** Press Code, then Download ZIP, unzip it, and in that folder run `npm start`.
+
+**With Docker.**
 
 ```
-docker build -t counter . && docker run --rm -p 3000:3000 counter
+docker build -t counter https://github.com/Athishpranav2/COUNTER.git
+docker run --rm -p 3000:3000 counter
 ```
 
-`npm test` runs the tests. `npm run reset` clears the visits you entered (stop the app first). If port 3000 is busy: `PORT=3001 npm start`.
+**On a phone.** The app prints an address that works for phones on the same wifi.
 
-**Try this (three minutes):**
-1. Pick Praveen K. Open the first shop, tap "I'm at the counter", fill the five items (promise something for tomorrow), finish.
-2. Copy the link behind "Open the owner page" into a **private window** and tap Yes. A private window stands in for the owner's phone.
-3. Open `/manager`. The visit reads "Owner confirmed from the link". Had you tapped Yes in the same browser, it would read "Confirmed on the BDM's own device".
+If port 3000 is busy, the app takes the next free one and prints it. `npm test` runs the tests. `TODAY=live npm start` uses the real date and removes the demo buttons.
+</details>
 
-4. Back in the BDM app, scroll down and tap "Demo: go to the next day". If you promised something for tomorrow, that shop is now first on the list, and the visit starts by asking whether we kept our word.
+| Today's list | At the counter | What the owner gets |
+|---|---|---|
+| ![Six shops to visit, each with a reason in rupees](docs/today.jpg) | ![The first of five checklist items, with six months of units](docs/visit.jpg) | ![The visit summary in Tamil with Yes and No buttons](docs/owner.jpg) |
 
-The supplied data ends on 31 July 2026, so the app opens on Monday 3 August 2026. `TODAY=live npm start` uses the real date and removes the demo button. `npm run reset` returns to 3 August.
+![The manager view: each visit with how we know it happened](docs/manager.jpg)
+
+## Try it in three minutes
+
+1. **Be the BDM.** Pick Praveen K. Open the first shop, tap "I'm at the counter", fill the five items (promise something for **tomorrow**) and finish.
+2. **Be the owner.** Copy the link behind "Open the owner page" into a private window, which stands in for the owner's phone, and tap Yes.
+3. **Be the manager.** Open `/manager`. The visit reads "Owner confirmed from the link". Had you tapped Yes in the same browser, it would read "Confirmed on the BDM's own device". Tap "Show example visits" to see the page with a team's worth of visits. Those are made up, and each is marked Example.
+4. **Be the BDM the next morning.** In the BDM app, scroll down and tap "Demo: go to the next day". The shop you promised something to is now first, and the visit starts by asking whether we kept our word.
+
+The supplied data ends on 31 July 2026, so the app opens on Monday 3 August 2026. "Start over" on the manager page clears every visit and returns to that day.
 
 ## What the data said
 
@@ -90,4 +107,4 @@ GPS cannot separate them. In the supplied file the closest two Madurai outlets a
 
 ## Where things are
 
-`lib/clean.js` fixes raw values. `lib/data.js` loads the files, finds duplicates and flags the old log. `lib/beat.js` ranks. `lib/visit.js` checks a visit and writes the summary. `lib/app.js` is the server. `public/` holds the three screens. New visits are kept in SQLite at `var/counter.db`.
+`lib/clean.js` fixes raw values. `lib/data.js` loads the files, finds duplicates and flags the old log. `lib/beat.js` ranks. `lib/visit.js` checks a visit and writes the summary. `lib/example.js` makes the example visits. `lib/app.js` is the server. `public/` holds the three screens. New visits are kept in SQLite at `var/counter.db`.

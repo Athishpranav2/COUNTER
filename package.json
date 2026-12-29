@@ -4,7 +4,7 @@
   "private": true,
   "description": "A counter-visit tool for BDMs who sell to retail outlets",
   "type": "module",
-  "engines": { "node": ">=22.13" },
+  "bin": { "counter": "server.js" },
   "scripts": {
     "start": "node server.js",
     "test": "node --test",
