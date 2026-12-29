@@ -1,4 +1,4 @@
-import { h, api, day, month, rupees, bars } from './ui.js';
+import { h, api, day, month, rupees, bars, tiles, face } from './ui.js';
 
 const app = document.getElementById('app');
 const store = {
@@ -39,7 +39,7 @@ async function login() {
     demo && h('p', {}, 'This is a demo with made-up data. Pick any BDM. Praveen K is a good one to start with.')),
     h('div', { class: 'stack' }, list.map((b) => h('button', { class: 'row', onclick: async () => {
       await api('/login', { code: b.code }); store.set('me', b); go('#/'); route();
-    } }, h('b', {}, b.name), h('span', {}, b.territory)))),
+    } }, face(b.name), h('b', {}, b.name), h('span', {}, b.territory)))),
     demo && h('div', { class: 'foot demo' }, h('a', { class: 'alt', href: '/manager' }, 'Open the manager view instead')));
 }
 
@@ -80,13 +80,13 @@ function drawBeat(b, stale) {
     }, 200);
   } });
   show(
-    h('header', { class: 'top' }, h('div', { class: 'split' }, h('span', {}, `${b.bdm.name} · ${b.bdm.territory}`), h('a', { href: '#/login' }, 'Switch')),
+    h('header', { class: 'top' }, h('div', { class: 'split' }, h('div', { class: 'who' }, face(b.bdm.name), h('span', {}, b.bdm.name, h('small', {}, b.bdm.territory))), h('a', { class: 'swap', href: '#/login' }, 'Switch')),
       h('h1', {}, day(b.day, { weekday: 'long', day: 'numeric', month: 'long' })),
-      b.done.length > 0 && h('p', {}, `${b.done.length} done · ${units} units ordered · ${rupees(cash)} collected`),
       b.patch && h('div', { class: 'patch' },
         h('div', { class: 'big' }, rupees(b.patch.gap)), h('p', {}, `below usual across ${b.patch.shops} shops in ${b.bdm.territory}`),
         h('div', { class: 'meter' }, h('i', { style: `width:${b.patch.gap ? Math.round((b.patch.metGap / b.patch.gap) * 100) : 0}%` })),
-        h('p', {}, b.patch.met ? `You have sat with ${b.patch.met} of them this week, covering ${rupees(b.patch.metGap)}` : 'You have not sat with any of them this week'))),
+        h('p', {}, b.patch.met ? `You have sat with ${b.patch.met} of them this week, covering ${rupees(b.patch.metGap)}` : 'You have not sat with any of them this week')),
+      b.done.length > 0 && tiles([[b.done.length, 'done today'], [units, 'units ordered'], [rupees(cash), 'collected']])),
     stale && h('p', { class: 'note warn' }, 'No signal. Showing the last list this phone loaded.'),
     waiting(),
     h('h2', {}, left.length ? 'Go here today' : 'List finished'),
