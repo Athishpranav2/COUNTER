@@ -34,11 +34,13 @@ const waiting = () => {
 
 // ---- Screens
 async function login() {
-  const list = await api('/bdms');
-  show(h('header', { class: 'top' }, h('h1', {}, 'Who are you?')),
+  const [list, { demo }] = await Promise.all([api('/bdms'), api('/demo')]);
+  show(h('header', { class: 'top' }, h('h1', {}, 'Who are you?'),
+    demo && h('p', {}, 'This is a demo with made-up data. Pick any BDM. Praveen K is a good one to start with.')),
     h('div', { class: 'stack' }, list.map((b) => h('button', { class: 'row', onclick: async () => {
       await api('/login', { code: b.code }); store.set('me', b); go('#/'); route();
-    } }, h('b', {}, b.name), h('span', {}, b.territory)))));
+    } }, h('b', {}, b.name), h('span', {}, b.territory)))),
+    demo && h('div', { class: 'foot demo' }, h('a', { class: 'alt', href: '/manager' }, 'Open the manager view instead')));
 }
 
 const TAG = { slipping: 'Slipping', stopped: 'Stopped', steady: 'Steady', lapsed: 'Quiet', never: 'Never billed' };
@@ -51,6 +53,10 @@ const spark = (v) => h('span', { class: 'spark', 'aria-hidden': 'true' }, v.map(
 
 async function beat() {
   const b = await api('/beat');
+  if (store.get('run') !== b.run) { // the records were cleared, so half-filled visits belong to nothing
+    Object.keys(localStorage).filter((k) => k.startsWith('draft:')).forEach((k) => localStorage.removeItem(k));
+    store.set('run', b.run);
+  }
   store.set('beat', b);
   drawBeat(b);
   // Put today's shops on the phone now, while there is signal.

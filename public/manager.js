@@ -8,7 +8,7 @@ const table = (head, rows) => h('div', { class: 'scroll' }, h('table', {}, h('th
 
 function place(v) {
   if (v.distance === null) return v.hasPin ? 'Phone gave no location' : 'No pin in the master';
-  return `${n(v.distance)} m from pin${v.accuracy ? `, ±${v.accuracy} m` : ''}${v.crowd ? '. Other outlets next door' : ''}`;
+  return `${n(v.distance)} m from pin${v.accuracy ? `, ±${v.accuracy}\u00a0m` : ''}${v.crowd ? '. Other outlets next door' : ''}`;
 }
 
 function trace() {
@@ -37,16 +37,32 @@ function trace() {
     h('form', { class: 'inline', onsubmit: run }, input, h('button', { class: 'small' }, 'Show')), out);
 }
 
+function demoBar(m) {
+  const act = (path) => async (e) => { e.target.disabled = true; try { await api(path, {}); await draw(); } catch (x) { alert(x.message); e.target.disabled = false; } };
+  let sure = false;
+  const examples = m.visits.some((v) => v.example);
+  return h('div', { class: 'demobar' },
+    h('p', {}, examples ? 'Showing made-up example visits, each marked Example. Visits you enter yourself appear beside them.' : 'This is a demo. Enter a visit in the BDM app, or fill this page with made-up ones to see how it reads.'),
+    h('div', {}, h('a', { class: 'small', href: '/' }, 'Open the BDM app'),
+      !examples && h('button', { class: 'small', onclick: act('/demo/examples') }, 'Show example visits'),
+      m.visits.length > 0 && h('button', { class: 'small plain', onclick: (e) => {
+        if (!sure) { sure = true; e.target.textContent = 'Clear every visit?'; return; }
+        act('/demo/start-over')(e);
+      } }, 'Start over')));
+}
+
+async function draw() {
 const m = await api('/manager');
 app.replaceChildren(
   h('header', { class: 'top' }, h('h1', {}, 'Did the conversation happen?'), h('p', {}, day(m.day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))),
+  m.demo ? demoBar(m) : '',
   h('div', { class: 'stats' }, [
     [m.totals.met, 'owners met'], [`${m.totals.confirmed} of ${m.totals.met}`, 'confirmed by the owner'],
     [m.totals.closed ? `${m.totals.kept} of ${m.totals.closed}` : '–', 'promises kept'], [rupees(m.territories.reduce((s, t) => s + t.gap - t.metGap, 0)), 'below usual, not yet looked at'],
   ].map(([v, t]) => h('div', {}, h('div', { class: 'big' }, v), h('p', { class: 'dim' }, t)))),
   h('section', {}, h('h2', {}, 'Visits'),
     m.visits.length ? table(['Outlet', 'BDM', 'How we know', 'Time and place', 'What was agreed'], m.visits.map((v) => [
-      [h('b', {}, v.shop), h('div', { class: 'dim' }, `${v.code} · ${day(v.day)}`)], v.bdm,
+      [h('b', {}, v.shop), v.example && h('span', { class: 'tag ex' }, 'Example'), h('div', { class: 'dim' }, `${v.code} · ${day(v.day)}`)], v.bdm,
       [h('span', { class: `tag ev-${v.evidence.level}` }, v.evidence.text), v.note && h('div', {}, `"${v.note}"`)],
       [v.minutes === null ? 'Time unknown' : `${v.minutes} min${v.clock === 'phone' ? " by the phone's clock" : ''}`, h('div', { class: 'dim' }, place(v))],
       [v.lines.map((l) => h('div', {}, h('span', { class: 'dim' }, l.label + ': '), l.text)), v.twin && h('div', { class: 'dim' }, v.twin === 'same' ? 'BDM says the two codes are one shop' : 'BDM says the two codes are separate shops')],
@@ -66,3 +82,5 @@ app.replaceChildren(
       h('div', {}, table(['Outlets', 'How many', 'Visits each'], m.old.effort.map((e) => [GROUP[e.group], n(e.outlets), e.each.toFixed(1)])),
         h('p', {}, 'Shops that buy get no more visits than shops that never have.')))),
   trace());
+}
+draw();
