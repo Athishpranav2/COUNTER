@@ -143,3 +143,25 @@ test('the calendar cannot be moved outside the demo', async () => {
   live.close();
   assert.equal(r.status, 403);
 });
+
+test('example visits are labelled, leave the README walkthrough alone, and clear away', async () => {
+  const a3 = createApp({ dbFile: ':memory:', today: '2026-08-03' });
+  await new Promise((r) => a3.listen(0, r));
+  const go = (p, body) => fetch(`http://localhost:${a3.address().port}/api${p}`, { method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), headers: { cookie: 'bdm=BDM010' } }).then((r) => r.json());
+  try {
+    const first = await go('/beat'), before = first.beat.map((o) => o.code);
+    assert.equal((await go('/beat')).run, first.run);
+    const { added } = await go('/demo/examples', {});
+    assert.ok(added >= 15);
+    await go('/demo/examples', {}); // twice does nothing more
+    const m = await go('/manager');
+    assert.equal(m.visits.length, added);
+    assert.ok(m.visits.every((v) => v.example));
+    assert.deepEqual([...new Set(m.visits.map((v) => v.evidence.level))].sort(), ['disputed', 'medium', 'none', 'strong', 'weak']);
+    assert.ok(m.promises.some((p) => p.late) && m.totals.kept > 0 && m.totals.closed > m.totals.kept);
+    assert.deepEqual((await go('/beat')).beat.map((o) => o.code), before);
+    await go('/demo/start-over', {});
+    assert.equal((await go('/manager')).visits.length, 0);
+    assert.notEqual((await go('/beat')).run, first.run); // phones drop half-filled visits
+  } finally { a3.close(); }
+});
